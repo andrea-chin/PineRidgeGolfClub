@@ -1,0 +1,25 @@
+<header>
+    <h1>Pine Ridge Golf Club</h1>
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('courses') }}">Golf Courses</a></li>
+            <li><a href="{{ url_for('tee_times') }}">Tee Times</a></li>
+            <li><a href="{{ url_for('tournaments') }}">Tournaments</a></li>
+
+            {% if session.get('member_id') %}
+                <li><a href="{{ url_for('my_profile') }}">My Profile</a></li>
+                <li>Welcome, {{ session.get('first_name') }}</li>
+                <li>
+                    <form method="POST" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token') }}">
+                        <button type="submit" class="logout-btn">Logout</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</header>

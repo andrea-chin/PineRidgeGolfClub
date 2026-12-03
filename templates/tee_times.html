@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tee Times | Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="booking-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Book a Tee Time</h2>
+        <p>Choose your golf course and preferred date.</p>
+
+        <form method="GET" action="{{ url_for('tee_times') }}" class="booking-filter">
+
+            <div class="filter-field">
+                <label for="course_id">Golf Course</label>
+                <select name="course_id" id="course_id">
+                    {% for course in courses %}
+                        <option value="{{ course[0] }}"
+                            {% if course[0] == selected_course %}selected{% endif %}>
+                            {{ course[1] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="date">Date</label>
+                <input type="date" name="date" id="date"
+                       value="{{ selected_date }}"
+                       min="{{ today }}"
+                       max="{{ last_date }}" required>
+            </div>
+
+            <button type="submit">Search Tee Times</button>
+
+        </form>
+
+        <div class="booking-policy">
+            <p>Reservations must be made at least 30 minutes in advance.</p>
+            <p>Payment will be collected at the golf course upon check-in.</p>
+        </div>
+
+        <h3>Available Tee Times</h3>
+
+        {% if tee_times %}
+
+            <div class="tee-time-grid">
+
+                {% for tee_time in tee_times %}
+
+                    <div class="tee-slot {% if tee_time[5] == 0 %}fully-booked{% elif tee_time[5] < 4 %}limited{% else %}available{% endif %}">
+
+                        <h3>{{ tee_time[3] }}</h3>
+
+                        {% if tee_time[5] == 0 %}
+                            <p>Fully Booked</p>
+                            <button disabled>Unavailable</button>
+
+                        {% else %}
+                            <p>{{ tee_time[5] }} of {{ tee_time[4] }} spots available</p>
+
+                            {% if session.get('member_id') %}
+                                <a href="{{ url_for('book_tee_time', tee_time_id=tee_time[0]) }}">Book Now</a>
+                            {% else %}
+                                <a href="{{ url_for('login') }}">Login to Book</a>
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="no-tee-times">
+                <p>No upcoming tee times for this date.</p>
+                <p>Please select another date.</p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

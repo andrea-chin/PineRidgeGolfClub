@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reservations | Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="booking-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>My Reservations</h2>
+        <p>View and manage your golf tee time reservations.</p>
+
+        {% if reservations %}
+            <div class="reservation-grid">
+                {% for reservation in reservations %}
+                    <div class="reservation-card">
+
+                        {% if reservation[5] %}
+                            <span class="reservation-status upcoming">Upcoming</span>
+                        {% else %}
+                            <span class="reservation-status past">Past Reservation</span>
+                        {% endif %}
+
+                        <h3>{{ reservation[1] }}</h3>
+
+                        <p><strong>Reservation ID:</strong> #{{ reservation[0] }}</p>
+                        <p><strong>Date:</strong> {{ reservation[2] }}</p>
+                        <p><strong>Time:</strong> {{ reservation[3] }}</p>
+                        <p><strong>Number of Players:</strong> {{ reservation[4] }}</p>
+
+                        {% if reservation[5] %}
+                            <p>Payment due at check-in.</p>
+                            <form method="POST"
+                                action="{{ url_for('cancel_reservation', reservation_id=reservation[0]) }}"
+                                onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
+
+                                <input type="hidden" name="csrf_token"
+                                    value="{{ session.get('csrf_token') }}">
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel Reservation
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-tee-times">
+                <h3>No Reservations Yet</h3>
+                <p>You have not made any tee time reservations.</p>
+                <a href="{{ url_for('tee_times') }}">Book a Tee Time</a>
+            </div>
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf Courses | Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+<style>
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    nav ul {
+        display: flex;
+        list-style: none;
+        gap: 30px;
+        margin: 0;
+        padding: 0;
+    }
+
+    nav a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .features {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        padding: 60px 30px;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        width: 300px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .feature-card p {
+        margin: 12px 0;
+    }
+</style>
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <section class="hero">
+        <h1>Our Golf Courses</h1>
+        <p>Explore the courses available at Pine Ridge Golf Club.</p>
+    </section>
+
+    <section class="features">
+
+        {% for course in courses %}
+
+        <div class="feature-card">
+            <h2>{{ course[1] }}</h2>
+
+            <p><strong>Number of Holes:</strong> {{ course[2] }}</p>
+            <p><strong>Par:</strong> {{ course[3] }}</p>
+            <p><strong>Total Yardage:</strong> {{ course[4] }} yards</p>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

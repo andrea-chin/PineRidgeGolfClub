@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Results - Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="booking-container">
+
+        <a href="{{ url_for('tournaments') }}" class="back-link">
+            &larr; Back to Tournaments
+        </a>
+
+        <div class="leaderboard-header">
+            <span class="leaderboard-status">Completed Tournament</span>
+            <h2>{{ tournament[1] }}</h2>
+            <p>{{ tournament[2] }}</p>
+            <p>{{ tournament[3] }} | {{ tournament[5] }} Holes</p>
+        </div>
+
+        <div class="leaderboard-summary">
+            <div class="summary-card">
+                <p>Participants</p>
+                <h3>{{ results|length }}</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>Course Par</p>
+                <h3>{{ tournament[4] }}</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>Winning Score</p>
+                <h3>{{ results[0][3] if results else '-' }}</h3>
+            </div>
+        </div>
+
+        <div class="leaderboard-container">
+            <h2>Final Leaderboard</h2>
+
+            {% if results %}
+                <div class="leaderboard-table-wrapper">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>POS</th>
+                                <th>PLAYER</th>
+                                <th>TO PAR</th>
+                                <th>TOTAL</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for result in results %}
+                                <tr class="{{ 'winner-row' if result[0] == 1 else '' }}">
+                                    <td>
+                                        {% if result[5] > 1 %}T{% endif %}{{ result[0] }}
+                                    </td>
+
+                                    <td>{{ result[1] }} {{ result[2] }}</td>
+
+                                    <td class="{{ 'under-par' if result[4] < 0 else '' }}">
+                                        {% if result[4] == 0 %}
+                                            E
+                                        {% elif result[4] > 0 %}
+                                            +{{ result[4] }}
+                                        {% else %}
+                                            {{ result[4] }}
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ result[3] }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No tournament results available.</p>
+            {% endif %}
+        </div>
+
+    </main>
+
+</body>
+</html>

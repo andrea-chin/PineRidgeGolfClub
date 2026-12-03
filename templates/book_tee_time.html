@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Reservation | Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="auth-container">
+        <div class="auth-card">
+
+            <h2>Confirm Reservation</h2>
+            <p>Review your selected tee time.</p>
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+            <div class="reservation-details">
+                <p><strong>Golf Course:</strong> {{ tee_time[1] }}</p>
+                <p><strong>Date:</strong> {{ tee_time[2] }}</p>
+                <p><strong>Time:</strong> {{ tee_time[3] }}</p>
+                <p><strong>Available Spots:</strong> {{ tee_time[5] }}</p>
+            </div>
+
+            {% if tee_time[5] > 0 %}
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token') }}">
+
+                    <div class="filter-field">
+                        <label for="num_players">Number of Players</label>
+                        <select name="num_players" id="num_players" required>
+                            {% for n in range(1, tee_time[5] + 1) %}
+                                <option value="{{ n }}">
+                                    {{ n }} {% if n == 1 %}Player{% else %}Players{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <p>Payment will be collected at the golf course upon check-in.</p>
+
+                    <button type="submit">Confirm Reservation</button>
+                </form>
+
+            {% else %}
+                <p>This tee time is fully booked.</p>
+            {% endif %}
+
+            <p><a href="{{ url_for('tee_times') }}">Back to Tee Times</a></p>
+
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

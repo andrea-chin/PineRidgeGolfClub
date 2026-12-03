@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="profile-container">
+
+        <h2>My Profile</h2>
+        <p class="profile-welcome">
+            Welcome back, {{ member[0] }} {{ member[1] }}.
+        </p>
+
+        <section class="profile-section">
+            <h3>Membership Information</h3>
+
+            <div class="profile-detail">
+                <span>Full Name</span>
+                <strong>{{ member[0] }} {{ member[1] }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>Email Address</span>
+                <strong>{{ member[2] }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>Phone Number</span>
+                <strong>{{ member[3] or 'Not provided' }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>Membership Status</span>
+                <strong>{{ member[4] }}</strong>
+            </div>
+        </section>
+
+        <section class="profile-section">
+            <h3>Manage Your Membership</h3>
+
+            <a href="{{ url_for('my_reservations') }}" class="profile-link">
+                <div>
+                    <h4>My Reservations</h4>
+                    <p>View and manage your tee time bookings.</p>
+                </div>
+                <span>&rarr;</span>
+            </a>
+
+            <a href="{{ url_for('my_tournaments') }}" class="profile-link">
+                <div>
+                    <h4>My Tournaments</h4>
+                    <p>View your registrations and tournament history.</p>
+                </div>
+                <span>&rarr;</span>
+            </a>
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main>
+        <section class="hero">
+            <h2>Welcome to Pine Ridge Golf Club</h2>
+            <p>
+                Experience golf at its finest.
+                Manage your tee times, tournaments,
+                and membership all in one place.
+            </p>
+            <a href="{{ url_for('tee_times') }}">Book a Tee Time</a>
+        </section>
+
+        <section class="features">
+            <h2>Explore Our Club</h2>
+
+            <div class="feature">
+                <h3>Golf Courses</h3>
+                <p>
+                    Explore our golf courses and
+                    view course information.
+                </p>
+                <a href="{{ url_for('courses') }}" class="feature-btn">
+                    Explore Courses
+                </a>
+            </div>
+
+            <div class="feature">
+                <h3>Tee Time Reservations</h3>
+                <p>
+                    View available tee times and
+                    make your reservations.
+                </p>
+                <a href="{{ url_for('tee_times') }}" class="feature-btn">
+                    View Tee Times
+                </a>
+            </div>
+
+            <div class="feature">
+                <h3>Tournaments</h3>
+                <p>
+                    Discover upcoming tournaments
+                    and register to participate.
+                </p>
+                <a href="{{ url_for('tournaments') }}" class="feature-btn">
+                    View Tournaments
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournaments | Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="booking-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Golf Tournaments</h2>
+        <p>Join our upcoming golf tournaments and explore past tournament results.</p>
+
+        <section class="tournament-section">
+            <h2>Upcoming Tournaments</h2>
+
+            {% if upcoming_tournaments %}
+                <div class="tournament-grid">
+                    {% for tournament in upcoming_tournaments %}
+                        <div class="tournament-card">
+                            <span class="reservation-status upcoming">Upcoming</span>
+
+                            <h3>{{ tournament[1] }}</h3>
+
+                            <p><strong>Date:</strong> {{ tournament[2] }}</p>
+                            <p><strong>Golf Course:</strong> {{ tournament[3] }}</p>
+                            <p><strong>Registered Players:</strong> {{ tournament[4] }}</p>
+
+                            {% if session.get('member_id') %}
+                                {% if tournament[5] %}
+                                    <p class="registered-label">You are registered!</p>
+                                    <form method="POST"
+                                        action="{{ url_for('withdraw_tournament', tournament_id=tournament[0]) }}"
+                                        onsubmit="return confirm('Are you sure you want to withdraw from this tournament?');">
+
+                                        <input type="hidden" name="csrf_token"
+                                            value="{{ session.get('csrf_token') }}">
+
+                                        <button type="submit" class="cancel-btn">
+                                            Withdraw
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST"
+                                        action="{{ url_for('register_tournament', tournament_id=tournament[0]) }}"
+                                        onsubmit="return confirm('Are you sure you want to register for this tournament?');">
+
+                                        <input type="hidden" name="csrf_token"
+                                            value="{{ session.get('csrf_token') }}">
+
+                                        <button type="submit" class="tournament-btn">
+                                            Register for Tournament
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <a href="{{ url_for('login') }}" class="tournament-btn">
+                                    Login to Register
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No upcoming tournaments at this time.</p>
+            {% endif %}
+        </section>
+
+        <section class="tournament-section">
+            <h2>Past Tournaments</h2>
+
+            {% if past_tournaments %}
+                <div class="tournament-grid">
+                    {% for tournament in past_tournaments %}
+                        <div class="tournament-card">
+                            <span class="reservation-status past">Completed</span>
+
+                            <h3>{{ tournament[1] }}</h3>
+
+                            <p><strong>Date:</strong> {{ tournament[2] }}</p>
+                            <p><strong>Golf Course:</strong> {{ tournament[3] }}</p>
+                            <p><strong>Participants:</strong> {{ tournament[4] }}</p>
+
+                            <a href="{{ url_for('tournament_results', tournament_id=tournament[0]) }}" class="tournament-btn">
+                                View Results
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No past tournaments available.</p>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
+    </footer>
+</body>
+</html>

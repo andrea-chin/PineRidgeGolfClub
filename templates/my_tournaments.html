@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tournaments - Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="profile-container">
+
+        <a href="{{ url_for('my_profile') }}" class="back-link">
+            &larr; Back to My Profile
+        </a>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>My Tournaments</h2>
+        <p class="profile-welcome">
+            Manage your tournament registrations and view your past results.
+        </p>
+
+        <section class="profile-section">
+            <h3>Upcoming Tournaments</h3>
+
+            {% if upcoming_tournaments %}
+                <div class="leaderboard-table-wrapper">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Tournament</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for tournament in upcoming_tournaments %}
+                                <tr>
+                                    <td>{{ tournament[1] }}</td>
+                                    <td>{{ tournament[2] }}</td>
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ url_for('withdraw_tournament', tournament_id=tournament[0]) }}"
+                                              onsubmit="return confirm('Are you sure you want to withdraw from this tournament?');">
+
+                                            <input type="hidden"
+                                                name="csrf_token"
+                                                value="{{ session.get('csrf_token') }}">
+
+                                            <input type="hidden"
+                                                name="return_to"
+                                                value="my_tournaments">
+
+                                            <button type="submit" class="cancel-btn">
+                                                Withdraw
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>You have no upcoming tournament registrations.</p>
+            {% endif %}
+
+            <a href="{{ url_for('tournaments') }}" class="feature-btn">
+                Browse Tournaments
+            </a>
+        </section>
+
+        <section class="profile-section">
+            <h3>Tournament History</h3>
+
+            {% if past_tournaments %}
+                <div class="leaderboard-table-wrapper">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Tournament</th>
+                                <th>Position</th>
+                                <th>To Par</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for tournament in past_tournaments %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('tournament_results', tournament_id=tournament[0]) }}"
+                                           class="history-link">
+                                            {{ tournament[1] }}
+                                        </a>
+                                        <p class="history-date">
+                                            {{ tournament[2] }}
+                                        </p>
+                                    </td>
+
+                                    <td>
+                                        {% if tournament[5] is not none %}
+                                            {% if tournament[8] > 1 %}T{% endif %}{{ tournament[5] }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="{{ 'under-par' if tournament[6] is not none and tournament[6] < 0 else '' }}">
+                                        {% if tournament[6] is none %}
+                                            -
+                                        {% elif tournament[6] == 0 %}
+                                            E
+                                        {% elif tournament[6] > 0 %}
+                                            +{{ tournament[6] }}
+                                        {% else %}
+                                            {{ tournament[6] }}
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ tournament[4] if tournament[4] is not none else '-' }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>You have no past tournament results.</p>
+            {% endif %}
+        </section>
+
+    </main>
+
+</body>
+</html>
