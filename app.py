@@ -1,4 +1,3 @@
-
 import os
 import secrets
 import psycopg
@@ -701,6 +700,169 @@ def my_tournaments():
         upcoming_tournaments=upcoming_tournaments,
         past_tournaments=past_tournaments
     )
+
+@app.route("/edit-profile", methods=["GET", "POST"])
+def edit_profile():
+    if not session.get("member_id"):
+        return redirect(url_for("login"))
+
+    member_id = session["member_id"]
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT first_name, last_name, email, phone
+                FROM members
+                WHERE member_id = %s
+                    AND membership_status = 'Active'
+            """, (member_id,))
+
+            member = cur.fetchone()
+
+    if member is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        token = request.form.get("csrf_token", "")
+        expected_token = session.get("csrf_token", "")
+
+        if not expected_token or not secrets.compare_digest(
+            token.encode(), expected_token.encode()
+        ):
+            return "Invalid security token", 400
+
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        phone = request.form.get("phone", "").strip()
+
+        member = (first_name, last_name, email, phone)
+
+        if not first_name or not last_name or not email:
+            flash("Please complete all required fields.", "error")
+            return render_template("edit_profile.html", member=member)
+
+        if (
+            len(first_name) > 100
+            or len(last_name) > 100
+            or len(email) > 150
+            or len(phone) > 30
+        ):
+            flash("One or more fields are too long.", "error")
+            return render_template("edit_profile.html", member=member)
+
+        if email.count("@") != 1 or not all(email.split("@")) or any(c.isspace() for c in email):
+            flash("Please enter a valid email address.", "error")
+            return render_template("edit_profile.html", member=member)
+
+        try:
+            with get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        UPDATE members
+                        SET first_name = %s,
+                            last_name = %s,
+                            email = %s,
+                            phone = %s
+                        WHERE member_id = %s
+                            AND membership_status = 'Active'
+                        RETURNING member_id
+                    """, (
+                        first_name,
+                        last_name,
+                        email,
+                        phone or None,
+                        member_id
+                    ))
+
+                    updated = cur.fetchone()
+
+            if updated is None:
+                session.clear()
+                return redirect(url_for("login"))
+
+        except psycopg.errors.UniqueViolation:
+            flash("This email address is already in use.", "error")
+            return render_template("edit_profile.html", member=member)
+
+        session["first_name"] = first_name
+        flash("Your personal information has been updated.", "success")
+
+        return redirect(url_for("my_profile"))
+
+    return render_template("edit_profile.html", member=member)
+
+@app.route("/change-password", methods=["GET", "POST"])
+def change_password():
+    if not session.get("member_id"):
+        return redirect(url_for("login"))
+
+    member_id = session["member_id"]
+
+    if request.method == "POST":
+        token = request.form.get("csrf_token", "")
+        expected_token = session.get("csrf_token", "")
+
+        if not expected_token or not secrets.compare_digest(
+            token.encode(), expected_token.encode()
+        ):
+            return "Invalid security token", 400
+
+        current_password = request.form.get("current_password", "")
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not current_password or not new_password or not confirm_password:
+            flash("Please complete all fields.", "error")
+            return render_template("change_password.html")
+
+        if len(new_password) < 8 or len(new_password) > 128:
+            flash("Your new password must contain 8 to 128 characters.", "error")
+            return render_template("change_password.html")
+
+        if new_password != confirm_password:
+            flash("Your new passwords do not match.", "error")
+            return render_template("change_password.html")
+
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT password_hash
+                    FROM members
+                    WHERE member_id = %s
+                        AND membership_status = 'Active'
+                    FOR UPDATE
+                """, (member_id,))
+
+                member = cur.fetchone()
+
+                if member is None:
+                    session.clear()
+                    return redirect(url_for("login"))
+
+                if not check_password_hash(member[0], current_password):
+                    flash("Your current password is incorrect.", "error")
+                    return render_template("change_password.html")
+
+                if check_password_hash(member[0], new_password):
+                    flash("Your new password must be different from your current password.", "error")
+                    return render_template("change_password.html")
+
+                new_password_hash = generate_password_hash(new_password)
+
+                cur.execute("""
+                    UPDATE members
+                    SET password_hash = %s
+                    WHERE member_id = %s
+                """, (new_password_hash, member_id))
+
+        session["csrf_token"] = secrets.token_hex(32)
+
+        flash("Your password has been changed successfully.", "success")
+        return redirect(url_for("my_profile"))
+
+    return render_template("change_password.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Personal Information - Pine Ridge Golf Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="profile-container">
+
+        <a href="{{ url_for('my_profile') }}" class="back-link">
+            &larr; Back to My Profile
+        </a>
+
+        <h2>Edit Personal Information</h2>
+
+        <p class="profile-welcome">
+            Update your personal and contact information.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="profile-form">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ session.get('csrf_token') }}">
+
+            <div class="profile-form-row">
+
+                <div class="profile-field">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name"
+                           name="first_name"
+                           value="{{ member[0] }}"
+                           maxlength="100" required>
+                </div>
+
+                <div class="profile-field">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name"
+                           name="last_name"
+                           value="{{ member[1] }}"
+                           maxlength="100" required>
+                </div>
+
+            </div>
+
+            <div class="profile-field">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                       name="email"
+                       value="{{ member[2] }}"
+                       maxlength="150" required>
+            </div>
+
+            <div class="profile-field">
+                <label for="phone">Phone Number (Optional)</label>
+                <input type="tel" id="phone"
+                       name="phone"
+                       value="{{ member[3] or '' }}"
+                       maxlength="30">
+            </div>
+
+            <div class="profile-form-actions">
+                <button type="submit" class="profile-save-btn">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('my_profile') }}"
+                   class="profile-cancel-link">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </main>
+
+</body>
+</html>
