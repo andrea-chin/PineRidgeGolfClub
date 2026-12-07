@@ -138,7 +138,9 @@ def register():
     if request.method == "POST":
         token = request.form.get("csrf_token", "")
 
-        if not secrets.compare_digest(token, session["csrf_token"]):
+        if not secrets.compare_digest(
+            token.encode(), session["csrf_token"].encode()
+        ):
             return "Invalid security token", 400
 
         first_name = request.form.get("first_name", "").strip()
@@ -208,7 +210,9 @@ def login():
     if request.method == "POST":
         token = request.form.get("csrf_token", "")
 
-        if not secrets.compare_digest(token, session["csrf_token"]):
+        if not secrets.compare_digest(
+            token.encode(), session["csrf_token"].encode()
+        ):
             return "Invalid security token", 400
 
         email = request.form.get("email", "").strip().lower()
@@ -224,29 +228,79 @@ def login():
             with get_connection() as conn:
                 with conn.cursor() as cur:
                     cur.execute("""
-                        SELECT member_id, first_name, password_hash,
-                               role, membership_status
-                        FROM members
-                        WHERE email = %s
+                        INSERT INTO login_attempts (email)
+                        VALUES (%s)
+                        ON CONFLICT (email) DO NOTHING
                     """, (email,))
 
-                    member = cur.fetchone()
+                    cur.execute("""
+                        SELECT failed_attempts,
+                               locked_until > clock_timestamp(),
+                               last_failed_at <
+                                   clock_timestamp() - INTERVAL '5 minutes'
+                        FROM login_attempts
+                        WHERE email = %s
+                        FOR UPDATE
+                    """, (email,))
 
-            if member and check_password_hash(member[2], password):
-                if member[4] != "Active":
-                    error = "Your membership is inactive."
+                    attempt = cur.fetchone()
 
-                else:
-                    session.clear()
-                    session["member_id"] = member[0]
-                    session["first_name"] = member[1]
-                    session["role"] = member[3]
-                    session["csrf_token"] = secrets.token_hex(32)
+                    if attempt[1]:
+                        error = "Too many failed login attempts. Please try again in 5 minutes."
 
-                    return redirect(url_for("home"))
+                    else:
+                        failed_attempts = 0 if attempt[2] else attempt[0]
 
-            else:
-                error = "Invalid email or password."
+                        cur.execute("""
+                            SELECT member_id, first_name, password_hash,
+                                   role, membership_status
+                            FROM members
+                            WHERE email = %s
+                        """, (email,))
+
+                        member = cur.fetchone()
+
+                        if member and check_password_hash(member[2], password):
+                            cur.execute("""
+                                DELETE FROM login_attempts
+                                WHERE email = %s
+                            """, (email,))
+
+                            if member[4] != "Active":
+                                error = "Your membership is inactive."
+
+                            else:
+                                session.clear()
+                                session["member_id"] = member[0]
+                                session["first_name"] = member[1]
+                                session["role"] = member[3]
+                                session["csrf_token"] = secrets.token_hex(32)
+
+                                return redirect(url_for("home"))
+
+                        else:
+                            failed_attempts += 1
+
+                            cur.execute("""
+                                UPDATE login_attempts
+                                SET failed_attempts = %s,
+                                    last_failed_at = clock_timestamp(),
+                                    locked_until = CASE
+                                        WHEN %s >= 5 THEN
+                                            clock_timestamp() + INTERVAL '5 minutes'
+                                        ELSE NULL
+                                    END
+                                WHERE email = %s
+                            """, (
+                                failed_attempts,
+                                failed_attempts,
+                                email
+                            ))
+
+                            if failed_attempts >= 5:
+                                error = "Too many failed login attempts. Please try again in 5 minutes."
+                            else:
+                                error = "Invalid email or password."
 
     return render_template(
         "login.html",
@@ -259,7 +313,9 @@ def logout():
     token = request.form.get("csrf_token", "")
     expected_token = session.get("csrf_token", "")
 
-    if not expected_token or not secrets.compare_digest(token, expected_token):
+    if not expected_token or not secrets.compare_digest(
+        token.encode(), expected_token.encode()
+    ):
         return "Invalid security token", 400
 
     session.clear()
@@ -276,7 +332,9 @@ def book_tee_time(tee_time_id):
         token = request.form.get("csrf_token", "")
         expected_token = session.get("csrf_token", "")
 
-        if not expected_token or not secrets.compare_digest(token, expected_token):
+        if not expected_token or not secrets.compare_digest(
+            token.encode(), expected_token.encode()
+        ):
             return "Invalid security token", 400
 
     with get_connection() as conn:
@@ -865,4 +923,4 @@ def change_password():
     return render_template("change_password.html")
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
