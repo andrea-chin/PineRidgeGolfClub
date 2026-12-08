@@ -10,6 +10,8 @@ The system allows members to browse golf courses, reserve tee times, register fo
 
 ### Member Management
 - Member registration and login
+- Real-time email availability checking using AJAX
+- AJAX login with dynamic error messages without refreshing the page
 - Secure logout
 - View and edit personal information
 - Change password
@@ -45,10 +47,32 @@ The system allows members to browse golf courses, reserve tee times, register fo
 - Psycopg
 - HTML
 - CSS
+- JavaScript
+- AJAX (Fetch API and async/await)
+- JSON
 - Jinja2
 - Visual Studio Code
 - DBeaver
 - Git and GitHub
+
+## AJAX Implementation
+
+The application uses JavaScript and AJAX to improve client-server communication without requiring full page reloads.
+
+### Registration
+- Checks email availability while the user enters an email address
+- Sends asynchronous requests to the Flask backend using the Fetch API
+- Queries PostgreSQL to determine whether an email is already registered
+- Displays availability messages without refreshing the page
+- Uses a short delay to reduce unnecessary database requests
+
+### Login
+- Submits login credentials asynchronously using the Fetch API
+- Displays login errors without refreshing the page
+- Redirects members to the homepage after successful authentication
+- Maintains existing password verification, CSRF protection, and login attempt restrictions
+
+Both features use async/await and JSON responses. All final validation and authentication checks are performed on the server.
 
 ## Database Structure
 
@@ -71,7 +95,7 @@ Primary keys, foreign keys, unique constraints, and CHECK constraints are used t
 
 - Password hashing using Werkzeug
 - Parameterized SQL queries to prevent SQL injection
-- CSRF token validation for form submissions
+- CSRF token validation for form submissions and AJAX requests
 - Session-based authentication
 - HTTP-only session cookies
 - SameSite cookie protection
@@ -82,6 +106,8 @@ Primary keys, foreign keys, unique constraints, and CHECK constraints are used t
 - Environment variables for sensitive credentials
 - Database transactions and row locking for tee time reservations
 - Flask debug mode disabled
+
+The email availability feature reveals whether an email address is registered. For a production deployment, additional rate limiting and privacy protections would be recommended. The application has undergone functional testing but has not undergone a comprehensive security audit.
 
 ## Project Structure
 
@@ -204,8 +230,20 @@ Register a new member account through the website to access member features.
 
 The fictional accounts included in the sample data are used for tournament leaderboards and cannot be used to log in.
 
-After registering and logging in, users can test tee time reservations, cancellations, tournament registration, tournament withdrawal, profile editing, and password changes.
+The following functionality can be tested:
 
+- Registration with an available email address
+- AJAX detection of existing email addresses
+- Duplicate email registration prevention
+- Successful and unsuccessful AJAX login
+- Temporary account lockout after five failed login attempts
+- Tee time reservations and cancellations
+- Duplicate reservation and overbooking prevention
+- Tournament registration and withdrawal
+- Tournament results and leaderboards
+- Profile editing and password changes
+
+The database schema and sample data were also tested using a separate PostgreSQL database.
 
 ## Author
 

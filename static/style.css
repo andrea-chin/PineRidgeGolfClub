@@ -999,3 +999,15 @@ header h1 {
     color: #666;
     margin-top: 8px;
 }
+
+#email-status {
+    font-size: 13px;
+    margin-top: -5px;
+    margin-bottom: 12px;
+    text-align: left;
+    font-weight: 500;
+}
+
+#email-status:empty {
+    display: none;
+}

@@ -2,7 +2,7 @@ import os
 import secrets
 import psycopg
 from datetime import date, timedelta
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_connection
 
@@ -128,6 +128,45 @@ def tee_times():
         last_date=last_date.isoformat()
     )
 
+@app.route("/check-email", methods=["POST"])
+def check_email():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request"}), 400
+
+    token = data.get("csrf_token", "")
+    expected_token = session.get("csrf_token", "")
+
+    if not isinstance(token, str) or not expected_token or not secrets.compare_digest(
+        token.encode(), expected_token.encode()
+    ):
+        return jsonify({"error": "Invalid security token"}), 400
+
+    email = data.get("email", "")
+
+    if not isinstance(email, str):
+        return jsonify({"error": "Invalid email address"}), 400
+
+    email = email.strip().lower()
+
+    if not email or len(email) > 150 or "@" not in email:
+        return jsonify({"error": "Invalid email address"}), 400
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM members
+                    WHERE email = %s
+                )
+            """, (email,))
+
+            exists = cur.fetchone()[0]
+
+    return jsonify({"available": not exists})
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if "csrf_token" not in session:
@@ -206,6 +245,7 @@ def login():
         session["csrf_token"] = secrets.token_hex(32)
 
     error = None
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if request.method == "POST":
         token = request.form.get("csrf_token", "")
@@ -276,6 +316,12 @@ def login():
                                 session["role"] = member[3]
                                 session["csrf_token"] = secrets.token_hex(32)
 
+                                if is_ajax:
+                                    return jsonify({
+                                        "success": True,
+                                        "redirect": url_for("home")
+                                    })
+
                                 return redirect(url_for("home"))
 
                         else:
@@ -301,6 +347,12 @@ def login():
                                 error = "Too many failed login attempts. Please try again in 5 minutes."
                             else:
                                 error = "Invalid email or password."
+
+    if is_ajax and request.method == "POST":
+        return jsonify({
+            "success": False,
+            "error": error
+        }), 400
 
     return render_template(
         "login.html",

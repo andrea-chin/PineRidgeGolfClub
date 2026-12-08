@@ -29,7 +29,8 @@
                 <input type="text" name="last_name" maxlength="100" required>
 
                 <label>Email</label>
-                <input type="email" name="email" maxlength="150" required>
+                <input type="email" name="email" id="register-email" maxlength="150" required>
+                <p id="email-status" aria-live="polite"></p>
 
                 <label>Phone Number (Optional)</label>
                 <input type="tel" name="phone" maxlength="30">
@@ -51,5 +52,6 @@
         <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
     </footer>
 
+    <script src="{{ url_for('static', filename='register.js') }}"></script>
 </body>
 </html>

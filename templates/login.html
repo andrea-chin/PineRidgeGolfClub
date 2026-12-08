@@ -15,11 +15,9 @@
             <h2>Member Login</h2>
             <p>Welcome back to Pine Ridge Golf Club.</p>
 
-            {% if error %}
-                <p class="error-message">{{ error }}</p>
-            {% endif %}
+            <p id="login-error" class="error-message" aria-live="polite" {% if not error %}hidden{% endif %}>{{ error or '' }}</p>
 
-            <form method="POST" action="/login">
+            <form id="login-form" method="POST" action="/login">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                 <label for="email">Email</label>
@@ -39,5 +37,6 @@
         <p>&copy; 2026 Pine Ridge Golf Club. All rights reserved.</p>
     </footer>
 
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
 </body>
 </html>
